@@ -1,7 +1,7 @@
 version: '3'
 services:
   frontend:
-    image: node:16
+    image: node:22
     depends_on:
       - backend
     user: "node"

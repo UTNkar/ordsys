@@ -1,7 +1,9 @@
 from django.contrib.auth import login as django_login, logout as django_logout
 from django.contrib.auth.models import AnonymousUser
+from datetime import timedelta
+from django.utils import timezone
 from rest_framework import viewsets, status, mixins
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from .models import MenuItem, Order, Organisation
@@ -10,7 +12,7 @@ from .serializers import (
     MenuItemSerializer, RestrictiveUpdateOrderSerializer,
     BaseOrderWithOrderItemsSerializer, CreatableOrderWithOrderItemsSerializer,
     RestrictiveUpdateOrderWithOrderItemsSerializer,
-    OrganisationWithUsersSerializer, LoginSerializer, UserWithThemeSerializer
+    OrganisationWithUsersSerializer, LoginSerializer, UserWithThemeSerializer, PublicOrderSerializer
 )
 
 
@@ -133,3 +135,28 @@ class LogoutView(GenericAPIView):
     def post(self, request, *args, **kwargs):
         django_logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PublicOrderView(ListAPIView):
+    """
+    Public, read-only list of active orders for one organisation,
+    used by the public pickup screen. Requires no login.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []   # no session/CSRF needed for public data
+    filter_backends = []          # don't expose the internal order filters
+    serializer_class = PublicOrderSerializer
+
+    MAX_AGE_HOURS = 3
+
+    def get_queryset(self):
+        threshold = timezone.now() - timedelta(hours=self.MAX_AGE_HOURS)
+        return (
+            Order.objects
+            .filter(
+                user__org_id=self.kwargs['org_id'],
+                created_timestamp__gte=threshold,
+            )
+            .exclude(status=Order.StatusEnum.DELIVERED)
+            .order_by('id')
+        )

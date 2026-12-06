@@ -2,10 +2,10 @@ import { Grid } from '@mui/material';
 
 import PickupOrderNumber from './PickupOrderNumber';
 
-import type { Order } from '../../@types';
+import type { Order, PublicOrder } from '../../@types';
 
 interface PickupOrdersProps {
-  orders: Order[],
+  orders: PublicOrder[],
   done: boolean
 }
 

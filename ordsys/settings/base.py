@@ -134,7 +134,13 @@ CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            'hosts': [('127.0.0.1', 6379)],
+            # redis-py >= 8 defaults to a 5 s socket timeout, which equals
+            # channels_redis' 5 s blocking read and makes every idle
+            # websocket fail with "Timeout reading from 127.0.0.1:6379".
+            'hosts': [{
+                'address': 'redis://127.0.0.1:6379',
+                'socket_timeout': 10,
+            }],
         },
     },
 }
