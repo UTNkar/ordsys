@@ -12,7 +12,8 @@ from .serializers import (
     MenuItemSerializer, RestrictiveUpdateOrderSerializer,
     BaseOrderWithOrderItemsSerializer, CreatableOrderWithOrderItemsSerializer,
     RestrictiveUpdateOrderWithOrderItemsSerializer,
-    OrganisationWithUsersSerializer, LoginSerializer, UserWithThemeSerializer, PublicOrderSerializer
+    OrganisationWithUsersSerializer, LoginSerializer, 
+    UserWithThemeSerializer, PublicOrderSerializer
 )
 
 

@@ -228,7 +228,7 @@ class LoginSerializer(serializers.Serializer):
         raise exceptions.ValidationError(
             _('Must include both "username" and "password".')
         )
-    
+
 
 class PublicOrderSerializer(serializers.ModelSerializer):
     """
