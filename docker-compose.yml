@@ -1,7 +1,7 @@
 version: '3'
 services:
   frontend:
-    image: node:16
+    image: node:22
     depends_on:
       - backend
     user: "node"
@@ -12,6 +12,8 @@ services:
     expose:
       - 3000
     command: sh -c "yarn && yarn start"
+    environment:
+      - ESLINT_NO_DEV_ERRORS=true
   backend:
     image: python:3.10
     working_dir: /usr/src/app

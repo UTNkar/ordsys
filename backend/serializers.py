@@ -230,3 +230,12 @@ class LoginSerializer(serializers.Serializer):
         )
 
 
+class PublicOrderSerializer(serializers.ModelSerializer):
+    """
+    Minimal, read-only representation of an order for the public
+    pickup screen. Never add personal or order-content fields here.
+    """
+    class Meta:
+        model = Order
+        fields = ('id', 'customer_number', 'status')
+        read_only_fields = fields

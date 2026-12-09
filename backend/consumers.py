@@ -71,6 +71,6 @@ class ModelChangesConsumer(AsyncJsonWebsocketConsumer):
                     )
 
             if len(channel_groups_to_add) > 0:
-                await asyncio.wait(channel_groups_to_add)
+                await asyncio.gather(*channel_groups_to_add)
         else:
             await self.close()

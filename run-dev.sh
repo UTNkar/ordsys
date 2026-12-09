@@ -12,13 +12,13 @@ while true; do
 done
 
 
-docker-compose up -d
-docker-compose exec backend pip install -r dev-requirements.txt
-docker-compose exec backend python manage.py migrate
+docker compose up -d
+docker compose exec backend pip install -r dev-requirements.txt
+docker compose exec backend python manage.py migrate
 if [[ "$INIT" == true ]]; then
     # Only do this incase the uses supplies init, i.e. they want
     # to initialize a user and organisation
-    docker-compose exec backend python manage.py createorganisation
-    docker-compose exec backend python manage.py createsuperuser
+    docker compose exec backend python manage.py createorganisation
+    docker compose exec backend python manage.py createsuperuser
 fi
-docker-compose exec -d backend python manage.py runserver
+docker compose exec -d backend python manage.py runserver
