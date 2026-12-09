@@ -228,3 +228,14 @@ class LoginSerializer(serializers.Serializer):
         raise exceptions.ValidationError(
             _('Must include both "username" and "password".')
         )
+
+
+class PublicOrderSerializer(serializers.ModelSerializer):
+    """
+    Minimal, read-only representation of an order for the public
+    pickup screen. Never add personal or order-content fields here.
+    """
+    class Meta:
+        model = Order
+        fields = ('id', 'customer_number', 'status')
+        read_only_fields = fields

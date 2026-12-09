@@ -1,6 +1,6 @@
 import type { PatchCollection, Recipe } from '@reduxjs/toolkit/dist/query/core/buildThunks';
 import type { PromiseWithKnownReason } from '@reduxjs/toolkit/dist/query/core/buildMiddleware/types';
-import type { Order, OrderItem } from '../../@types';
+import type { Order, OrderItem, PublicOrder } from '../../@types';
 import { DatabaseChangeType, OrderStatus } from '../../@types';
 
 import backendBaseApi from './backend';
@@ -55,6 +55,9 @@ const ordersApi = backendBaseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
+    }),
+    getPublicOrders: build.query<PublicOrder[], string>({
+      query: (orgId) => `/public/orders/${orgId}/`,
     }),
   }),
   overrideExisting: true,
@@ -113,4 +116,5 @@ export const {
   useDeleteOrderMutation,
   useUpdateOrderMutation,
   useUpdateOrderContentsMutation,
+  useGetPublicOrdersQuery,
 } = ordersApi;

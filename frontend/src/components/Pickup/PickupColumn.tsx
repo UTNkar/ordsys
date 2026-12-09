@@ -2,11 +2,11 @@ import { Box, Typography } from '@mui/material';
 
 import PickupOrders from './PickupOrders';
 
-import type { Order } from '../../@types';
+import type { PublicOrder } from '../../@types';
 
 interface PickupColumnProps {
   done: boolean,
-  orders: Order[],
+  orders: PublicOrder[],
 }
 
 export default function PickupColumn({

@@ -2,7 +2,7 @@ from django.urls import path, include, re_path
 from .views import (
     MenuItemView, OrderView, OrderWithOrderItemsView,
     ManageOrderWithOrderItemsView, OrganisationWithUsersView,
-    AuthenticationStatusView, LoginView, LogoutView
+    AuthenticationStatusView, LoginView, LogoutView, PublicOrderView
 )
 from rest_framework import routers
 
@@ -28,6 +28,8 @@ router.register(
 
 urlpatterns = [
     path('api/', include(router.urls)),
+    path('public/orders/<int:org_id>/', PublicOrderView.as_view(),
+         name='public_orders'),
     path('auth/', include([
         re_path(r'^login/', LoginView.as_view(), name='login'),
         re_path(r'^status/$',

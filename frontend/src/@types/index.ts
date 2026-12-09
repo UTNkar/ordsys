@@ -1,5 +1,5 @@
 export type {
-  MenuItem, Order, OrderItem, Organisation, User,
+  MenuItem, Order, OrderItem, Organisation, PublicOrder, User,
 } from './Database';
 export { DatabaseChangeType, OrderStatus, OrganisationTheme } from './Database';
 export { BarRenderMode } from './Bar';

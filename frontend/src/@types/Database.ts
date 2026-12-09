@@ -18,6 +18,8 @@ export interface Order {
   readonly user: number
 }
 
+export type PublicOrder = Pick<Order, 'id' | 'customer_number' | 'status' >;
+
 export interface OrderItem {
   readonly id: number
   menu: number
@@ -41,6 +43,7 @@ export enum OrganisationTheme {
   KLUBBVERKET = 'klubbverket',
   FORSRANNINGEN = 'forsranningen',
   REBUSRALLYT = 'rebusrallyt',
+  MILJOGRUPPEN = 'miljogruppen',
 }
 
 export interface Organisation {
