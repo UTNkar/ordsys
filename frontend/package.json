@@ -62,5 +62,8 @@
     "eslint-plugin-react": "^7.28.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "react-codemod": "^5.4.3"
+  },
+  "resolutions": {
+    "@babel/helper-compilation-targets": "^7.29.7"
   }
 }
