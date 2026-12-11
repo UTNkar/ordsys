@@ -1,6 +1,6 @@
 import { useGetMenuItemsQuery } from '../api/backend';
 
-export function useMenuItems() {
+export default function useMenuItems() {
   const {
     data: menuItems = [],
     ...rest

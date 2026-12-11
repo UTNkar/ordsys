@@ -1,6 +1,6 @@
 import { useGetSignInStatusQuery } from '../api/backend';
 
-export function useUser() {
+export default function useUser() {
   const {
     data: user,
     ...rest

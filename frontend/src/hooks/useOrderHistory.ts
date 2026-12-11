@@ -1,23 +1,31 @@
 import { useCallback } from 'react';
 import type { MenuItem } from '../@types';
 
-import { useMenuItems } from './useMenuItems';
+import useMenuItems from './useMenuItems';
 import { useLazyGetOrdersWithItemsQuery } from '../api/backend';
 
-export function useOrderHistory() {
+export default function useOrderHistory() {
   const { menuItems } = useMenuItems();
   const [
     getOrderHistoryInternal,
     { data: orderHistory, isFetching },
   ] = useLazyGetOrdersWithItemsQuery({
-    selectFromResult: ({ data = [], isFetching }) => {
-      const chartOptions: { data?: object[], animationEnabled?: boolean, exportEnabled?: boolean } = {};
+    selectFromResult: ({ data = [], isFetching: isFetchingHistory }) => {
+      const chartOptions: {
+        data?: object[],
+        animationEnabled?: boolean,
+        exportEnabled?: boolean
+      } = {};
       if (data.length > 0) {
         const dataPoints: { label: string, y: number }[] = [];
         data.forEach((order) => {
           order.order_items.forEach((orderItem) => {
-            const menuItem = menuItems.find((item) => item.id === orderItem.menu) as MenuItem;
-            const dataPointIndex = dataPoints.findIndex((item) => item.label === menuItem.item_name);
+            const menuItem = menuItems.find(
+              (item) => item.id === orderItem.menu,
+            ) as MenuItem;
+            const dataPointIndex = dataPoints.findIndex(
+              (item) => item.label === menuItem.item_name,
+            );
             if (dataPointIndex === -1) {
               dataPoints.push({ label: menuItem.item_name, y: orderItem.quantity });
             } else {
@@ -39,7 +47,7 @@ export function useOrderHistory() {
       }
 
       return {
-        isFetching,
+        isFetching: isFetchingHistory,
         data: chartOptions,
       };
     },

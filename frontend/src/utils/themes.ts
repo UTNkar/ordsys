@@ -57,7 +57,7 @@ const paletteBase = {
   contrastThreshold: 4.5,
 };
 
-export const themes = {
+const themes = {
   [OrganisationTheme.KLUBBVERKET]: responsiveFontSizes(createTheme({
     typography,
     palette: {
@@ -143,3 +143,5 @@ export const themes = {
     },
   })),
 };
+
+export default themes;

@@ -1,6 +1,24 @@
 import { createApi, fetchBaseQuery, retry } from '@reduxjs/toolkit/query/react';
+import type { BaseQueryApi } from '@reduxjs/toolkit/query';
 
 import type { UtnMembershipResponse } from '.';
+
+type MembershipQueryArgs = {
+  url: string,
+  method: string,
+  body: string,
+  validateStatus: (response: Response) => boolean,
+};
+
+type MembershipBaseQuery = (
+  args: MembershipQueryArgs,
+) => Promise<MembershipQueryResult>;
+
+type MembershipQueryResult = {
+  data?: { error?: string },
+  error?: unknown,
+  meta: { response: Response },
+};
 
 const fetchBaseQueryWithRetries = retry(fetchBaseQuery({
   baseUrl: 'https://www.utn.se',
@@ -26,8 +44,14 @@ const utnApi = createApi({
   baseQuery: fetchBaseQueryWithRetries,
   endpoints: (build) => ({
     checkMembership: build.mutation<UtnMembershipResponse, string>({
-      // @ts-ignore
-      queryFn: (swedishId, _api, _options, baseQuery) => {
+      // @ts-expect-error RTK 1.9 types queryFn with a single base query
+      // signature, which does not match the wrapper returned by retry()
+      queryFn: (
+        swedishId: string,
+        _api: BaseQueryApi,
+        _options: unknown,
+        baseQuery: MembershipBaseQuery,
+      ) => {
         if (!personalIdRegex.test(swedishId)) {
           return { error: true };
         }
@@ -36,16 +60,14 @@ const utnApi = createApi({
           method: 'POST',
           body: `ssn=${swedishId}`,
           validateStatus: (request) => request.ok || request.status === 400,
-        })
-        // @ts-ignore
-          .then(({ data, error, meta }) => {
-            if (meta.response.ok) {
-              return { data, meta };
-            } if (data?.error) {
-              return { error: true };
-            }
-            return { error, meta };
-          });
+        }).then(({ data, error, meta }) => {
+          if (meta.response.ok) {
+            return { data, meta };
+          } if (data?.error) {
+            return { error: true };
+          }
+          return { error, meta };
+        });
       },
     }),
   }),

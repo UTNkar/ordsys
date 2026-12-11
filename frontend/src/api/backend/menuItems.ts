@@ -2,7 +2,13 @@ import { DatabaseChangeType, MenuItem } from '../../@types';
 import { menuItemSorter } from '../../utils/sorters';
 
 import backendBaseApi from './backend';
-import { createWebsocket } from './utils';
+import createWebsocket from './utils';
+
+type WebsocketMessage = {
+  model_name: string,
+  payload: unknown,
+  type: string,
+};
 
 const menuItemsApi = backendBaseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -18,7 +24,7 @@ const menuItemsApi = backendBaseApi.injectEndpoints({
         }, { once: true, passive: true });
         cacheDataLoaded.then(() => {
           websocket.addEventListener('message', (event) => {
-            const message = JSON.parse(event.data);
+            const message = JSON.parse(event.data as string) as WebsocketMessage;
             if (message.model_name === 'MenuItem') {
               const menuItem = message.payload as MenuItem;
               const changeType = message.type as DatabaseChangeType;
@@ -30,6 +36,8 @@ const menuItemsApi = backendBaseApi.injectEndpoints({
                   const index = draft.findIndex((item) => item.id === menuItem.id);
                   if (changeType === DatabaseChangeType.UPDATE) {
                     if (index !== -1) {
+                      // Immer drafts must be mutated in place
+                      // eslint-disable-next-line no-param-reassign
                       draft[index] = menuItem;
                       draft.sort(menuItemSorter);
                     } else {
@@ -44,11 +52,13 @@ const menuItemsApi = backendBaseApi.injectEndpoints({
             }
           }, { passive: true });
         }).catch(() => { /* no-op */ });
-        cacheEntryRemoved.then(() => websocket.close());
+        cacheEntryRemoved.then(() => websocket.close()).catch(() => { /* no-op */ });
       },
     }),
   }),
   overrideExisting: true,
 });
 
-export const { useGetMenuItemsQuery } = menuItemsApi;
+const { useGetMenuItemsQuery } = menuItemsApi;
+
+export default useGetMenuItemsQuery;

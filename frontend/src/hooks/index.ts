@@ -1,7 +1,7 @@
-export { useActiveMenuItems } from './useActiveMenuItems';
-export { useAvailableOrganisations } from './useAvailableOrganisations';
-export { useMenuItems } from './useMenuItems';
-export { useOrderHistory } from './useOrderHistory';
-export { useOrders } from './useOrders';
-export { useOrdersWithItems } from './useOrdersWithItems';
-export { useUser } from './useUser';
+export { default as useActiveMenuItems } from './useActiveMenuItems';
+export { default as useAvailableOrganisations } from './useAvailableOrganisations';
+export { default as useMenuItems } from './useMenuItems';
+export { default as useOrderHistory } from './useOrderHistory';
+export { default as useOrders } from './useOrders';
+export { default as useOrdersWithItems } from './useOrdersWithItems';
+export { default as useUser } from './useUser';

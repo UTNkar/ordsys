@@ -8,7 +8,7 @@ import store from './store';
 import App from './components/App';
 import PublicPickup from './components/PublicPickup';
 import { OrganisationTheme } from './@types';
-import { themes } from './utils/themes';
+import themes from './utils/themes';
 
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

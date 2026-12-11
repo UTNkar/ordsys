@@ -6,6 +6,9 @@ import OrdersGrid from '../OrdersGrid';
 
 import type { MenuItem, Order } from '../../@types';
 
+// Optional props are defaulted in the destructuring of the component's
+// parameters, which react/require-default-props does not detect for TS props.
+/* eslint-disable react/require-default-props */
 interface OrdersGridWithDetailProps {
   columns?: { [key in Breakpoint]?: number },
   disableClaim?: boolean,
@@ -20,8 +23,10 @@ export default function OrdersGridWithDetail({
   columns,
   menuItems,
   orders,
+  disableClaim = false,
+  disableDelete = false,
+  disableDeliver = false,
   onEditOrderClick,
-  ...rest
 }: OrdersGridWithDetailProps) {
   const [clickedOrder, setClickedOrder] = useState<Order | null>(null);
   const [isOrderDetailOpen, setIsOrderDetailOpen] = useState(false);
@@ -48,7 +53,9 @@ export default function OrdersGridWithDetail({
         onClose={onOrderDetailClose}
         order={clickedOrder}
         onEditOrderClick={onEditOrderClick}
-        {...rest}
+        disableClaim={disableClaim}
+        disableDelete={disableDelete}
+        disableDeliver={disableDeliver}
       />
     </>
   );
