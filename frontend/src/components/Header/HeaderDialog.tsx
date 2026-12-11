@@ -7,34 +7,40 @@ import DialogTitle from '@mui/material/DialogTitle';
 
 interface HeaderDialogProps {
   openLogoutModal: boolean,
-  setOpenLogoutModal: Function,
-  callback: Function,
+  setOpenLogoutModal: (open: boolean) => void,
+  callback: () => void,
   dialogTitle: string,
   dialogContent: string,
 }
 
-export default function HeaderDialog(props: HeaderDialogProps) {
+export default function HeaderDialog({
+  openLogoutModal,
+  setOpenLogoutModal,
+  callback,
+  dialogTitle,
+  dialogContent,
+}: HeaderDialogProps) {
   const handleClickNo = () => {
-    props.setOpenLogoutModal(false);
+    setOpenLogoutModal(false);
   };
   const handleClickYes = () => {
-    props.setOpenLogoutModal(false);
-    props.callback();
+    setOpenLogoutModal(false);
+    callback();
   };
 
   return (
     <Dialog
-      open={props.openLogoutModal}
+      open={openLogoutModal}
       onClose={handleClickNo}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
     >
       <DialogTitle id="alert-dialog-title">
-        {props.dialogTitle}
+        {dialogTitle}
       </DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">
-          {props.dialogContent}
+          {dialogContent}
         </DialogContentText>
       </DialogContent>
       <DialogActions>

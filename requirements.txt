@@ -4,6 +4,9 @@ asgiref==3.9.2
 # Websockets
 channels[daphne]==4.3.2
 channels_redis==4.3.0
+# channels_redis 4.3 is not compatible with redis-py 6+ (its asyncio client
+# times out in RESP3 mode, which kills the websocket consumers after ~5 s idle)
+redis==5.2.1
 
 # Django
 Django[argon2]==5.2.16

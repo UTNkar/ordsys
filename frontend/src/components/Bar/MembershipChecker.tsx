@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useCallback, useEffect, useRef, useState,
+} from 'react';
 import { Stack, TextField } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 
@@ -23,30 +25,46 @@ export default function MembershipChecker() {
   const [personalId, setPersonalId] = useState('');
 
   useEffect(() => {
-    if (isSuccess) {
-      setPersonalId('');
-      personalIdInputRef.current?.focus();
-      // Show the result colour for 2500 ms before resetting to original state
-      const timeoutId = setTimeout(reset, 2500);
-
-      return () => clearTimeout(timeoutId);
+    if (!isSuccess) {
+      return undefined;
     }
+    setPersonalId('');
+    personalIdInputRef.current?.focus();
+    // Show the result colour for 2500 ms before resetting to original state
+    const timeoutId = setTimeout(reset, 2500);
+
+    return () => clearTimeout(timeoutId);
   }, [enqueueSnackbar, isSuccess, reset]);
 
-  function onCheckMembership(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    checkUtnMembership(personalId);
-  }
+  const onCheckMembership = useCallback(
+    (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      checkUtnMembership(personalId).catch(() => {
+        /* the error is surfaced through isError */
+      });
+    },
+    [checkUtnMembership, personalId],
+  );
 
   const isMember = data?.is_member;
 
   let buttonText;
+  let buttonColor: 'primary' | 'success' | 'error' = 'primary';
   if (isUninitialized || isLoading) {
     buttonText = 'Check UTN membership';
   } else if (isMember) {
     buttonText = 'Is a member';
+    buttonColor = 'success';
   } else {
     buttonText = 'Not a member';
+    buttonColor = 'error';
+  }
+
+  let helperText = 'Network error.';
+  if (!isError) {
+    helperText = 'YYYYMMDD-XXXX';
+  } else if (typeof error === 'boolean') {
+    helperText = 'Not a valid personal ID.';
   }
 
   return (
@@ -66,11 +84,7 @@ export default function MembershipChecker() {
       <TextField
         disabled={isLoading}
         error={isError}
-        helperText={!isError
-          ? 'YYYYMMDD-XXXX'
-          : typeof error === 'boolean'
-            ? 'Not a valid personal ID.'
-            : 'Network error.'}
+        helperText={helperText}
         inputRef={personalIdInputRef}
         fullWidth
         label="Swedish personal ID"
@@ -83,11 +97,7 @@ export default function MembershipChecker() {
         variant="outlined"
       />
       <LoadingButton
-        color={isUninitialized || isLoading
-          ? 'primary'
-          : isMember
-            ? 'success'
-            : 'error'}
+        color={buttonColor}
         disabled={isError || (personalId.length === 0 && !isSuccess)}
         disableElevation
         loading={isLoading}

@@ -4,7 +4,6 @@ import {
   AppBar,
   Box,
   IconButton,
-  IconButtonProps,
   Toolbar,
   Tooltip,
   Typography,
@@ -44,26 +43,24 @@ interface HeaderProps {
   isAuthenticated: boolean
 }
 
-function Header(props: HeaderProps) {
+const BUTTON_SX = {
+  color: 'primary.contrastText',
+  mx: '0.5rem',
+  '&:hover': {
+    bgcolor: 'primary.light',
+  },
+};
+
+function Header({ organisation, isAuthenticated }: HeaderProps) {
   const [date, setDate] = useState(new Date().toLocaleString('sv-SE'));
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
   const [openHelpModal, setOpenHelpModal] = useState(false);
   const dateIntervalId = useRef<number | undefined>(undefined);
   const [signOut] = useSignOutMutation();
 
-  // No point in showing date and time on mobile devices as they already have a clock in the top right corner
+  // No point in showing date and time on mobile devices
+  // as they already have a clock in the top right corner
   const showDateAndTime = useMediaQuery<Theme>((theme) => theme.breakpoints.up('lg'));
-
-  const buttonProps = {
-    size: 'small',
-    sx: {
-      color: 'primary.contrastText',
-      mx: '0.5rem',
-      '&:hover': {
-        bgcolor: 'primary.light',
-      },
-    },
-  } as IconButtonProps;
 
   useEffect(() => {
     if (showDateAndTime) {
@@ -83,12 +80,12 @@ function Header(props: HeaderProps) {
               <Box
                 height={{ xs: '2rem', md: '2.5rem' }}
                 component="img"
-                src={THEME_TO_IMAGE[props.organisation]}
+                src={THEME_TO_IMAGE[organisation]}
                 alt="Organisation logo"
               />
-              {props.isAuthenticated
+              {isAuthenticated
                 ? (
-                  <IconButton {...buttonProps}>
+                  <IconButton size="small" sx={BUTTON_SX}>
                     <HomeIcon fontSize="large" />
                   </IconButton>
                 ) : null}
@@ -102,7 +99,8 @@ function Header(props: HeaderProps) {
         >
           <Tooltip title="Open documentation">
             <IconButton
-              {...buttonProps}
+              size="small"
+              sx={BUTTON_SX}
               onClick={() => setOpenHelpModal(true)}
             >
               <HelpIcon fontSize="large" />
@@ -113,11 +111,12 @@ function Header(props: HeaderProps) {
               {date}
             </Typography>
           )}
-          {props.isAuthenticated
+          {isAuthenticated
             ? (
               <Tooltip title="Log out">
                 <IconButton
-                  {...buttonProps}
+                  size="small"
+                  sx={BUTTON_SX}
                   onClick={() => setOpenLogoutModal(true)}
                 >
                   <LogoutIcon fontSize="large" />
@@ -129,14 +128,18 @@ function Header(props: HeaderProps) {
       <HeaderDialog
         openLogoutModal={openLogoutModal}
         setOpenLogoutModal={setOpenLogoutModal}
-        callback={signOut}
+        callback={() => {
+          signOut({}).catch(() => {
+            /* the sign out failure is not surfaced to the user */
+          });
+        }}
         dialogTitle="Log out?"
         dialogContent=""
       />
       <HeaderDialog
         openLogoutModal={openHelpModal}
         setOpenLogoutModal={setOpenHelpModal}
-        callback={() => window.open('https:/docs.utn.se/ordsys/frontend', '_blank')}
+        callback={() => window.open('https://docs.utn.se/ordsys/frontend', '_blank')}
         dialogTitle="Read documentation?"
         dialogContent="This will open the OrdSys documentation in a new tab."
       />

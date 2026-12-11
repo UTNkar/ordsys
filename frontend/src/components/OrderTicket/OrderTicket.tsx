@@ -20,6 +20,9 @@ import { useUpdateOrderMutation } from '../../api/backend';
 import { OrderStatus } from '../../@types';
 import type { MenuItem, Order } from '../../@types';
 
+// Optional props are defaulted in the destructuring of the component's
+// parameters, which react/require-default-props does not detect for TS props.
+/* eslint-disable react/require-default-props */
 interface OrderTicketProps {
   buttons?: boolean,
   component?: React.ElementType,
@@ -67,7 +70,9 @@ export default function OrderTicket({
   const [updateOrder] = useUpdateOrderMutation();
 
   function changeOrderStatus(status: OrderStatus) {
-    updateOrder({ orderId, body: { status } });
+    updateOrder({ orderId, body: { status } }).catch(() => {
+      /* the status change failure is not surfaced to the user */
+    });
   }
 
   function renderButtons() {
@@ -114,12 +119,12 @@ export default function OrderTicket({
 
   return (
     <OrderTicketButton
-            // @ts-ignore
+            // @ts-expect-error styled(ButtonBase) does not forward the component prop type
       component={component}
       focusRipple
       disableRipple={!onClick}
       onClick={onClick}
-      role=""
+      role={component ? 'presentation' : undefined}
       sx={{
         backgroundColor: `${ORDER_STATUS_TO_COLOR[orderStatus]}.main`,
         '&:hover': onClick && {
@@ -163,7 +168,7 @@ export default function OrderTicket({
           {orderItems.map(({
             id, quantity, menu, special_requests,
           }) => {
-            const menuItem = menuItems.find(({ id }) => id === menu);
+            const menuItem = menuItems.find(({ id: menuId }) => menuId === menu);
             return (
               <ListItem key={id}>
                 <ListItemText
@@ -173,7 +178,7 @@ export default function OrderTicket({
                       component="p"
                       variant="h5"
                     >
-                      {`${quantity}x ${menuItem?.item_name}`}
+                      {`${quantity}x ${menuItem?.item_name ?? ''}`}
                     </Typography>
                                     )}
                   secondary={special_requests && (

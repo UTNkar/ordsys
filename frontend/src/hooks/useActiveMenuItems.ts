@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
 
-import { useMenuItems } from './useMenuItems';
+import useMenuItems from './useMenuItems';
 
-export function useActiveMenuItems() {
+export default function useActiveMenuItems() {
   const { menuItems, ...rest } = useMenuItems();
 
-  const activeMenuItems = useMemo(() => menuItems.filter((item) => item.active), [menuItems]);
+  const activeMenuItems = useMemo(
+    () => menuItems.filter((item) => item.active),
+    [menuItems],
+  );
 
   return { activeMenuItems, ...rest };
 }

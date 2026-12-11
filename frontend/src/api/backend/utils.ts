@@ -13,6 +13,6 @@ if (process.env.NODE_ENV === 'production') {
   port = 3000;
 }
 
-export function createWebsocket() {
+export default function createWebsocket() {
   return new WebSocket(encodeURI(`${protocol}://${hostname}:${port}/${basePath}/model_changes/`));
 }

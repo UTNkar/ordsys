@@ -21,7 +21,7 @@ const authenticationApi = backendBaseApi.injectEndpoints({
       ),
       extraOptions: { maxRetries: 0 },
     }),
-    signOut: build.mutation<null, {}>({
+    signOut: build.mutation<null, Record<string, never>>({
       query: () => ({
         url: '/auth/logout/',
         method: 'POST',

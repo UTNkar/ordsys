@@ -1,4 +1,6 @@
-export enum KitchenRenderMode {
+enum KitchenRenderMode {
   FOOD,
   BEVERAGES,
 }
+
+export default KitchenRenderMode;

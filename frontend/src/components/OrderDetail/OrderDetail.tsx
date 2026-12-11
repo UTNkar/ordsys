@@ -20,6 +20,9 @@ import OrderTicket from '../OrderTicket';
 import { OrderStatus } from '../../@types';
 import type { Order } from '../../@types';
 
+// Optional props are defaulted in the destructuring of the component's
+// parameters, which react/require-default-props does not detect for TS props.
+/* eslint-disable react/require-default-props */
 interface OrderDetailProps {
   open: boolean,
   onClose: () => void,
@@ -29,12 +32,6 @@ interface OrderDetailProps {
   disableDeliver?: boolean,
   onEditOrderClick?: (order: Order) => void,
 }
-
-const ACTION_BUTTON_COMMON_PROPS: {} = {
-  fullWidth: true,
-  size: 'large',
-  variant: 'contained',
-};
 
 const LoadingButtonStyle = {
   fontSize: '1.4rem',
@@ -128,7 +125,6 @@ export default function OrderDetail({
       sx={{ zIndex: 1500 }}
     >
       <DialogTitle
-                // @ts-ignore
         align="center"
         variant="h4"
       >
@@ -155,7 +151,9 @@ export default function OrderDetail({
       <Stack spacing={3} padding={3}>
         {!disableClaim && (
         <LoadingButton
-          {...ACTION_BUTTON_COMMON_PROPS}
+          fullWidth
+          size="large"
+          variant="contained"
           color="info"
           disabled={isClaimed || isLoading}
           loading={isClaimingOrder}
@@ -163,6 +161,8 @@ export default function OrderDetail({
             claimOrder({
               orderId: order!.id,
               body: { status: OrderStatus.IN_TRANSIT },
+            }).catch(() => {
+              /* the error is reported through isError */
             });
           }}
         >
@@ -171,22 +171,30 @@ export default function OrderDetail({
         )}
         {!disableDeliver && (
         <LoadingButton
-          {...ACTION_BUTTON_COMMON_PROPS}
+          fullWidth
+          size="large"
+          variant="contained"
           color="success"
           disabled={isLoading}
           loading={isDeliveringOrder}
           sx={LoadingButtonStyle}
-          onClick={() => deliverOrder({
-            orderId: order!.id,
-            body: { status: OrderStatus.DELIVERED },
-          })}
+          onClick={() => {
+            deliverOrder({
+              orderId: order!.id,
+              body: { status: OrderStatus.DELIVERED },
+            }).catch(() => {
+              /* the error is reported through isError */
+            });
+          }}
         >
           Mark delivered
         </LoadingButton>
         )}
         {onEditOrderClick && (
         <Button
-          {...ACTION_BUTTON_COMMON_PROPS}
+          fullWidth
+          size="large"
+          variant="contained"
           color="warning"
           disabled={isLoading}
           sx={LoadingButtonStyle}
@@ -200,12 +208,18 @@ export default function OrderDetail({
         )}
         {!disableDelete && (
         <LoadingButton
-          {...ACTION_BUTTON_COMMON_PROPS}
+          fullWidth
+          size="large"
+          variant="contained"
           color="error"
           disabled={isLoading}
           loading={isDeletingOrder}
           sx={LoadingButtonStyle}
-          onClick={() => deleteOrder(order!.id)}
+          onClick={() => {
+            deleteOrder(order!.id).catch(() => {
+              /* the error is reported through isError */
+            });
+          }}
         >
           Delete
         </LoadingButton>
