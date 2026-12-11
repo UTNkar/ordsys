@@ -11,13 +11,13 @@ import {
 import type { AlertColor } from '@mui/material';
 import { CustomContentProps, useSnackbar } from 'notistack';
 
-const ICON_PROPS = Object.freeze({ sx: { fontSize: '2rem' } });
+const ICON_SX = { fontSize: '2rem' };
 
 const ICON_MAPPING: Record<AlertColor, React.ReactNode> = Object.freeze({
-  error: <ErrorIcon {...ICON_PROPS} />,
-  info: <InfoIcon {...ICON_PROPS} />,
-  success: <SuccessIcon {...ICON_PROPS} />,
-  warning: <WarningIcon {...ICON_PROPS} />,
+  error: <ErrorIcon sx={ICON_SX} />,
+  info: <InfoIcon sx={ICON_SX} />,
+  success: <SuccessIcon sx={ICON_SX} />,
+  warning: <WarningIcon sx={ICON_SX} />,
 });
 
 const SnackbarContent = React.forwardRef<HTMLDivElement, CustomContentProps>(({
@@ -27,12 +27,12 @@ const SnackbarContent = React.forwardRef<HTMLDivElement, CustomContentProps>(({
   id,
 }, ref) => {
   const { closeSnackbar } = useSnackbar();
-  const _action = typeof action === 'function' ? action(id) : action;
+  const actionNode = typeof action === 'function' ? action(id) : action;
   const severity = variant as AlertColor;
   return (
     <Alert
       ref={ref}
-      action={_action || (
+      action={actionNode || (
         <IconButton
           aria-label="Close"
           color="inherit"

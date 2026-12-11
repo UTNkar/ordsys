@@ -24,18 +24,25 @@ function Login() {
     { isLoading: isSigningIn, error: signInError },
   ] = useSignInMutation();
 
-  function onLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    signIn({ username: selectedUser, password: inputPassword });
-  }
+  // signInError is either a SerializedError or a FetchBaseQueryError
+  const signInErrorStatus = (
+    signInError as { status?: number } | undefined
+  )?.status;
 
-  function onOrganisationChange(event: React.ChangeEvent<HTMLInputElement>) {
+  const onLoginSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    signIn({ username: selectedUser, password: inputPassword }).catch(() => {
+      /* the error is reported through signInError */
+    });
+  };
+
+  const onOrganisationChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     // Selecting an organisation always returns the organisation object.
     const selectedOrg = event.target.value as unknown as Organisation;
     setSelectedOrganisation(selectedOrg);
     setUsers(selectedOrg.users);
     setSelectedUser(selectedOrg.users[0].username ?? '');
-  }
+  };
 
   return (
     <Stack
@@ -61,8 +68,8 @@ function Login() {
           disabled={organisations.length === 0}
           error={isOrganisationFetchError}
           helperText={
-                        isOrganisationFetchError && 'Could not retrieve organisations'
-                    }
+            isOrganisationFetchError && 'Could not retrieve organisations'
+          }
           fullWidth
           id="organisation-select"
           label="Organisation"
@@ -79,9 +86,12 @@ function Login() {
             },
           }}
         >
-          {organisations.map((org) =>
-          // Using objects as value is valid as long as TextField has 'select' prop.
-            <MenuItem key={org.id} value={org as any}>{org.name}</MenuItem>)}
+          {organisations.map((org) => (
+            // Objects are valid as values as long as TextField has 'select'.
+            <MenuItem key={org.id} value={org as unknown as string}>
+              {org.name}
+            </MenuItem>
+          ))}
         </TextField>
         <TextField
           disabled={!selectedOrganisation}
@@ -94,20 +104,18 @@ function Login() {
           value={selectedUser}
           variant="outlined"
         >
-          {users.map((user) => <MenuItem key={user.id} value={user.username}>{user.username}</MenuItem>)}
+          {users.map((user) => (
+            <MenuItem key={user.id} value={user.username}>
+              {user.username}
+            </MenuItem>
+          ))}
         </TextField>
         <TextField
           disabled={selectedUser === ''}
-          error={
-                        // @ts-ignore
-                        signInError?.status === 400
-}
+          error={signInErrorStatus === 400}
           fullWidth
-                    // Having an empty string ensures the size of the TextField is constant
-          helperText={
-                        // @ts-ignore
-                        signInError?.status !== 400 ? ' ' : 'Invalid password'
-                    }
+          // Having an empty string keeps the size of the TextField constant
+          helperText={signInErrorStatus !== 400 ? ' ' : 'Invalid password'}
           label="Password"
           margin="normal"
           onChange={(e) => setInputPassword(e.target.value)}

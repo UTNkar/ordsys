@@ -15,16 +15,11 @@ interface NumpadProps {
   showSubmitSpinner: boolean
 }
 
-const COMMON_NUMPAD_BUTTON_PROPS: {} = {
-  fullWidth: true,
-  variant: 'contained',
-  size: 'large',
-  sx: {
-    fontSize: {
-      xs: '1rem', sm: '1.5rem', md: '1.75rem', lg: '2rem',
-    },
-    height: '100%',
+const NUMPAD_BUTTON_SX = {
+  fontSize: {
+    xs: '1rem', sm: '1.5rem', md: '1.75rem', lg: '2rem',
   },
+  height: '100%',
 };
 
 export default function Numpad({
@@ -88,7 +83,10 @@ export default function Numpad({
         {numpadItems.map(({ label, onClick }) => (
           <Grid key={label} item xs={1}>
             <Button
-              {...COMMON_NUMPAD_BUTTON_PROPS}
+              fullWidth
+              variant="contained"
+              size="large"
+              sx={NUMPAD_BUTTON_SX}
               onClick={onClick}
             >
               {label}
@@ -97,7 +95,10 @@ export default function Numpad({
         ))}
         <Grid item xs={1}>
           <LoadingButton
-            {...COMMON_NUMPAD_BUTTON_PROPS}
+            fullWidth
+            variant="contained"
+            size="large"
+            sx={NUMPAD_BUTTON_SX}
             aria-label="Submit order"
             color="success"
             disabled={!orderIsValid}

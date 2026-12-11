@@ -23,9 +23,9 @@ export default function HomeRow({ title, links }: HomeRowProps) {
       </Typography>
       <Divider sx={{ marginY: 1 }} />
       <Grid container spacing={3} justifyContent="center" columns={30}>
-        {links.map((link) => (
-          <Grid xs={14} sm={9} md={8} key={link.label} item>
-            <HomeButton {...link} />
+        {links.map(({ to, label, icon }) => (
+          <Grid xs={14} sm={9} md={8} key={label} item>
+            <HomeButton to={to} label={label} icon={icon} />
           </Grid>
         ))}
       </Grid>

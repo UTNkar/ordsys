@@ -2,6 +2,9 @@
   "name": "ord-sys",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "@emotion/react": "^11.8.2",
     "@emotion/styled": "^11.14.1",
@@ -38,6 +41,9 @@
   },
   "eslintConfig": {
     "extends": "react-app"
+  },
+  "resolutions": {
+    "@babel/helper-compilation-targets": "^7.29.0"
   },
   "browserslist": {
     "production": [

@@ -4,4 +4,4 @@ export type {
 export { DatabaseChangeType, OrderStatus, OrganisationTheme } from './Database';
 export { BarRenderMode } from './Bar';
 export type { CurrentOrderItem } from './Bar';
-export { KitchenRenderMode } from './Kitchen';
+export { default as KitchenRenderMode } from './Kitchen';

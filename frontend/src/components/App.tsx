@@ -11,7 +11,7 @@ import RecentOrders from './RecentOrders';
 import Statistics from './Statistics';
 import { BarRenderMode, KitchenRenderMode, OrganisationTheme } from '../@types';
 import { useUser } from '../hooks';
-import { themes } from '../utils/themes';
+import themes from '../utils/themes';
 import SnackbarContent from './SnackbarContent';
 
 function App() {
@@ -73,7 +73,10 @@ function App() {
             success: SnackbarContent,
           }}
         >
-          <Header organisation={user?.theme || OrganisationTheme.UTN} isAuthenticated={isAuthenticated} />
+          <Header
+            organisation={user?.theme || OrganisationTheme.UTN}
+            isAuthenticated={isAuthenticated}
+          />
           <Stack
             component="main"
             overflow="auto"

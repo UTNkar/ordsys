@@ -26,7 +26,7 @@ const CurrentOrder = memo(({
 }: CurrentOrderProps) => (
   <List dense>
     {currentOrder.map((item) => (
-      <ListItem key={item.id + item.mealNote}>
+      <ListItem key={`${item.id}-${item.mealNote ?? ''}`}>
         <IconButton
           aria-label="increment item count"
           onClick={() => incrementItemQuantity(item)}

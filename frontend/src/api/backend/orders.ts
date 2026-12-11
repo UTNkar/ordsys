@@ -4,7 +4,7 @@ import type { Order, OrderItem, PublicOrder } from '../../@types';
 import { DatabaseChangeType, OrderStatus } from '../../@types';
 
 import backendBaseApi from './backend';
-import { createWebsocket } from './utils';
+import createWebsocket from './utils';
 
 type OrderItemPostData = {
   menu: number,
@@ -18,6 +18,59 @@ type OrderPostData = {
   order_items: OrderItemPostData[]
 };
 type OrderWithoutItems = Exclude<Order, OrderItem[]>;
+
+type WebsocketMessage = {
+  model_name: string,
+  payload: unknown,
+  type: string,
+};
+
+function listenForOrderUpdates(
+  _arg: string,
+  { cacheDataLoaded, cacheEntryRemoved, updateCachedData }: {
+    cacheDataLoaded: PromiseWithKnownReason<
+    { data: Order[], meta: unknown },
+    Error & { message: 'Promise never resolved before cacheEntryRemoved.' }>,
+    cacheEntryRemoved: Promise<void>,
+    updateCachedData: (updateRecipe: Recipe<Order[]>) => PatchCollection,
+  },
+) {
+  const websocket = createWebsocket();
+  websocket.addEventListener('open', () => {
+    websocket.send(JSON.stringify({ models: ['backend.Order'] }));
+  }, { once: true, passive: true });
+  cacheDataLoaded.then(() => {
+    websocket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data as string) as WebsocketMessage;
+      if (message.model_name === 'Order') {
+        const order = message.payload as Order;
+        const changeType = message.type as DatabaseChangeType;
+        updateCachedData((draft) => {
+          if (changeType === DatabaseChangeType.CREATE) {
+            draft.push(order);
+          } else {
+            const index = draft.findIndex((o) => o.id === order.id);
+            if (index === -1) {
+              return;
+            }
+            if (changeType === DatabaseChangeType.UPDATE) {
+              if (order.status !== OrderStatus.DELIVERED) {
+                // Immer drafts must be mutated in place
+                // eslint-disable-next-line no-param-reassign
+                draft[index] = order;
+              } else {
+                draft.splice(index, 1);
+              }
+            } else {
+              draft.splice(index, 1);
+            }
+          }
+        });
+      }
+    }, { passive: true });
+  }).catch(() => { /* no-op */ });
+  cacheEntryRemoved.then(() => websocket.close()).catch(() => { /* no-op */ });
+}
 
 const ordersApi = backendBaseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -62,51 +115,6 @@ const ordersApi = backendBaseApi.injectEndpoints({
   }),
   overrideExisting: true,
 });
-
-function listenForOrderUpdates(
-  _arg: string,
-  { cacheDataLoaded, cacheEntryRemoved, updateCachedData }: {
-    cacheDataLoaded: PromiseWithKnownReason<
-    { data: Order[], meta: {} | undefined },
-    Error & { message: 'Promise never resolved before cacheEntryRemoved.' }>,
-    cacheEntryRemoved: Promise<void>,
-    updateCachedData: (updateRecipe: Recipe<Order[]>) => PatchCollection,
-  },
-) {
-  const websocket = createWebsocket();
-  websocket.addEventListener('open', () => {
-    websocket.send(JSON.stringify({ models: ['backend.Order'] }));
-  }, { once: true, passive: true });
-  cacheDataLoaded.then(() => {
-    websocket.addEventListener('message', (event) => {
-      const message = JSON.parse(event.data);
-      if (message.model_name === 'Order') {
-        const order = message.payload as Order;
-        const changeType = message.type as DatabaseChangeType;
-        updateCachedData((draft) => {
-          if (changeType === DatabaseChangeType.CREATE) {
-            draft.push(order);
-          } else {
-            const index = draft.findIndex((o) => o.id === order.id);
-            if (index === -1) {
-              return;
-            }
-            if (changeType === DatabaseChangeType.UPDATE) {
-              if (order.status !== OrderStatus.DELIVERED) {
-                draft[index] = order;
-              } else {
-                draft.splice(index, 1);
-              }
-            } else {
-              draft.splice(index, 1);
-            }
-          }
-        });
-      }
-    }, { passive: true });
-  }).catch(() => { /* no-op */ });
-  cacheEntryRemoved.then(() => websocket.close());
-}
 
 export const {
   useGetOrdersQuery,

@@ -47,6 +47,40 @@ const SnackbarButton = styled(Button)(() => ({
   paddingBottom: '3px',
 }));
 
+interface UndoActionProps {
+  onUndo: () => void;
+}
+
+function UndoAction({ onUndo }: UndoActionProps) {
+  return (
+    <SnackbarButton onClick={onUndo}>
+      Undo
+    </SnackbarButton>
+  );
+}
+
+interface RetryActionProps {
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+function RetryAction({ onRetry, onClose }: RetryActionProps) {
+  return (
+    <>
+      <SnackbarButton onClick={onRetry}>
+        Retry
+      </SnackbarButton>
+      <IconButton
+        aria-label="Close"
+        color="inherit"
+        onClick={onClose}
+      >
+        <CloseIcon />
+      </IconButton>
+    </>
+  );
+}
+
 function Bar({ renderMode }: BarProps) {
   const isFullView = renderMode === BarRenderMode.FULL;
   const [currentOrder, setCurrentOrder] = useState<CurrentOrderItem[]>([]);
@@ -85,24 +119,36 @@ function Bar({ renderMode }: BarProps) {
   const decrementItemQuantity = useCallback((item: CurrentOrderItem) => {
     setCurrentOrder((previous) => {
       if (item.quantity === 1) {
-        return previous.filter(({ id, mealNote }) => id !== item.id || mealNote !== item.mealNote);
+        return previous.filter(
+          ({ id: previousId, mealNote: previousMealNote }) => (
+            previousId !== item.id || previousMealNote !== item.mealNote
+          ),
+        );
       }
       const index = previous.indexOf(item);
-      previous[index].quantity -= 1;
-      return previous.slice(0);
+      const updated = previous.slice(0);
+      updated[index] = {
+        ...updated[index],
+        quantity: updated[index].quantity - 1,
+      };
+      return updated;
     });
   }, []);
 
   const incrementItemQuantity = useCallback((item: CurrentOrderItem) => {
     setCurrentOrder((previous) => {
       const index = previous.indexOf(item);
-      previous[index].quantity += 1;
-      return previous.slice(0);
+      const updated = previous.slice(0);
+      updated[index] = {
+        ...updated[index],
+        quantity: updated[index].quantity + 1,
+      };
+      return updated;
     });
   }, []);
 
   const editOrder = useCallback((order: Order) => {
-    const orderToEdit = order.order_items.map((orderItem) => {
+    const itemsToEdit = order.order_items.map((orderItem) => {
       // TODO ensure menuItem is not undefined.
       //  It shouldn't be unless menu items are removed during the event and they are re-fetched
       //  or real-time updates are in place
@@ -117,7 +163,7 @@ function Bar({ renderMode }: BarProps) {
         mealNote: orderItem.special_requests,
       };
     });
-    setCurrentOrder(orderToEdit);
+    setCurrentOrder(itemsToEdit);
     setOrderNote(order.note);
     setOrderNumber(order.customer_number);
     setOrderToEdit(order);
@@ -170,18 +216,43 @@ function Bar({ renderMode }: BarProps) {
       return;
     }
     setCurrentOrder((previous) => {
-      const index = previous.findIndex((item) => item.id === clickedItem.id && item.mealNote === mealNote);
+      const index = previous.findIndex(
+        (item) => item.id === clickedItem.id && item.mealNote === mealNote,
+      );
       if (index === -1) {
         const itemToAdd = { ...clickedItem, mealNote, quantity: 1 } as CurrentOrderItem;
         return [...previous, itemToAdd];
       }
-      previous[index].quantity += 1;
-      return previous.slice(0);
+      const updated = previous.slice(0);
+      updated[index] = {
+        ...updated[index],
+        quantity: updated[index].quantity + 1,
+      };
+      return updated;
     });
     setMealNote('');
   }, [enqueueSnackbar, mealNote, orderToEdit]);
 
-  function onSubmitOrder(event: React.FormEvent<HTMLFormElement>) {
+  const undoOrders = useCallback((ordersToDelete: Order[], snackbarKey: SnackbarKey) => {
+    Promise.all(ordersToDelete.map(({ id }) => deleteOrder(id).unwrap()))
+      .catch(() => {
+        enqueueSnackbar('Failed to undo order!', {
+          // notistack only accepts a render function for the action
+          // eslint-disable-next-line react/no-unstable-nested-components
+          action: (key) => (
+            <RetryAction
+              onRetry={() => undoOrders(ordersToDelete, key)}
+              onClose={() => closeSnackbar(key)}
+            />
+          ),
+          persist: true,
+          variant: 'error',
+        });
+      });
+    closeSnackbar(snackbarKey);
+  }, [closeSnackbar, deleteOrder, enqueueSnackbar]);
+
+  const onSubmitOrder = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const foodItems = currentOrder
       .filter((item) => !item.beverage)
@@ -213,58 +284,34 @@ function Bar({ renderMode }: BarProps) {
       ].filter((item) => item.order_items.length > 0);
       createOrder(payload)
         .unwrap()
-        .then((orders) => {
+        .then((createdOrders) => {
           clearCurrentOrder();
           enqueueSnackbar('Order created!', {
+            // notistack only accepts a render function for the action
+            // eslint-disable-next-line react/no-unstable-nested-components
             action: (key) => (
-              <SnackbarButton onClick={() => undoOrders(orders, key)}>
-                Undo
-              </SnackbarButton>
+              <UndoAction onUndo={() => undoOrders(createdOrders, key)} />
             ),
             variant: 'success',
           });
         })
         .catch(() => enqueueSnackbar('Could not create order', { variant: 'error' }));
     }
-  }
+  };
 
   /**
      * Validates if the currently queued order meets the follow criteria:
      * - Order number must be larger than 10
      * - Order number must have have a remainder larger than 0 modulo 10.
      * <br>
-     * These must be true as the string version is represented as 'NN - X' where 'X' is the 10's of the number.
+     * These must be true as the string version is represented as 'NN - X'
+     * where 'X' is the 10's of the number.
      * '00 - X' is not valid (excluding '00 - 0'), and neither is 'NN - 0'.
      * The special order number '00 - 0' is allowed as it's internally used for food to employees.
      */
   function validateCurrentOrder() {
     return currentOrder.length > 0 && orderNumber !== '';
   }
-
-  const undoOrders = useCallback((orders: Order[], snackbarKey: SnackbarKey) => {
-    Promise.all(orders.map(({ id }) => deleteOrder(id).unwrap()))
-      .catch(() => {
-        enqueueSnackbar('Failed to undo order!', {
-          action: (key) => (
-            <>
-              <SnackbarButton onClick={() => undoOrders(orders, key)}>
-                Retry
-              </SnackbarButton>
-              <IconButton
-                aria-label="Close"
-                color="inherit"
-                onClick={() => closeSnackbar(key)}
-              >
-                <CloseIcon />
-              </IconButton>
-            </>
-          ),
-          persist: true,
-          variant: 'error',
-        });
-      });
-    closeSnackbar(snackbarKey);
-  }, [closeSnackbar, deleteOrder, enqueueSnackbar]);
 
   const flex = `1 1 ${isFullView ? '33.33' : '50'}%`;
 
