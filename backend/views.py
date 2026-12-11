@@ -12,7 +12,7 @@ from .serializers import (
     MenuItemSerializer, RestrictiveUpdateOrderSerializer,
     BaseOrderWithOrderItemsSerializer, CreatableOrderWithOrderItemsSerializer,
     RestrictiveUpdateOrderWithOrderItemsSerializer,
-    OrganisationWithUsersSerializer, LoginSerializer, 
+    OrganisationWithUsersSerializer, LoginSerializer,
     UserWithThemeSerializer, PublicOrderSerializer
 )
 
